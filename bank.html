@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<body style="text-align: center; font-family: 'Segoe UI', sans-serif; padding: 50px; background-color: #f4f7f6;">
+
+    <div style="background: white; padding: 40px; border-radius: 12px; width: 350px; margin: auto; box-shadow: 0px 5px 15px rgba(0,0,0,0.1);">
+        <h1 style="color: #2c3e50; font-size: 24px; margin-bottom: 10px;">FinTech Digital Bank</h1>
+        <p style="color: #7f8c8d; font-size: 14px;">Secure Transaction Portal</p>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <div style="background-color: #ecf0f1; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <span style="color: #7f8c8d; font-size: 12px;">Current Balance</span>
+            <h2 id="display" style="color: #27ae60; margin: 5px 0;">₹ Loading...</h2>
+        </div>
+
+        <input type="number" id="amount" placeholder="Enter Amount (₹)" 
+               style="padding: 12px; width: 85%; border: 1px solid #bdc3c7; border-radius: 6px; margin-bottom: 20px; outline: none;">
+        
+        <br>
+        
+        <button onclick="sendMoney('/deposit')" 
+                style="background-color: #2980b9; color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; width: 45%; margin-right: 5px;">
+            Deposit
+        </button>
+        
+        <button onclick="sendMoney('/withdraw')" 
+                style="background-color: #e74c3c; color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; width: 45%;">
+            Withdraw
+        </button>
+        
+        <p id="status" style="font-size: 12px; margin-top: 20px; color: #95a5a6;"></p>
+    </div>
+
+    <script>
+        // 1. Function to talk to Java Backend
+        async function sendMoney(action) {
+            let money = document.getElementById("amount").value;
+            if(!money) { alert("Please enter an amount"); return; }
+
+            let url = "http://localhost:8080" + action + "?amount=" + money;
+            
+            try {
+                let response = await fetch(url, { method: "POST" });
+                let newBalance = await response.json();
+                
+                // Update the screen
+                document.getElementById("display").innerText = "₹ " + newBalance;
+                document.getElementById("status").innerText = "Transaction Successful ✓";
+                document.getElementById("status").style.color = "green";
+            } catch (error) {
+                document.getElementById("status").innerText = "Connection Error! Is Java running?";
+                document.getElementById("status").style.color = "red";
+            }
+        }
+
+        // 2. Check balance when page loads
+        fetch("http://localhost:8080/balance")
+            .then(res => res.json())
+            .then(bal => document.getElementById("display").innerText = "₹ " + bal)
+            .catch(err => document.getElementById("display").innerText = "Error");
+    </script>
+
+</body>
+</html>
